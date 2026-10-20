@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Neutral, ChatGPT-like palette. Dark is the default; light follows the system or data-theme="light". */
+:root {
+  --bg: #212121;
+  --sidebar: #181818;
+  --surface: #303030; /* composer, user bubbles */
+  --surface-2: #2a2a2a; /* cards, player */
+  --hover: #ffffff14;
+  --ink: #ececec;
+  --muted: #a3a3a3;
+  --faint: #8a8a8a;
+  --line: #ffffff1a;
+  --solid: #ececec; /* primary round button */
+  --solid-ink: #0d0d0d;
+  --brand: #fb923c;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --ok: #4ade80;
+  --stage: #0d0d0d;
+  --avatar-bg: #2a2a2a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #ffffff;
+    --sidebar: #f9f9f9;
+    --surface: #f4f4f4;
+    --surface-2: #f7f7f7;
+    --hover: #0000000d;
+    --ink: #0d0d0d;
+    --muted: #5d5d5d;
+    --faint: #8f8f8f;
+    --line: #0000001a;
+    --solid: #0d0d0d;
+    --solid-ink: #ffffff;
+    --brand: #c2410c;
+    --warn: #b45309;
+    --bad: #b91c1c;
+    --ok: #15803d;
+    --avatar-bg: #f3f2ef;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --sidebar: #f9f9f9;
+  --surface: #f4f4f4;
+  --surface-2: #f7f7f7;
+  --hover: #0000000d;
+  --ink: #0d0d0d;
+  --muted: #5d5d5d;
+  --faint: #8f8f8f;
+  --line: #0000001a;
+  --solid: #0d0d0d;
+  --solid-ink: #ffffff;
+  --brand: #c2410c;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --ok: #15803d;
+  --avatar-bg: #f3f2ef;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-solid: var(--solid);
+  --color-solid-ink: var(--solid-ink);
+  --color-brand: var(--brand);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok: var(--ok);
+  --color-stage: var(--stage);
+  --font-sans: var(--font-sans-latin), var(--font-sans-deva), system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Thin, unobtrusive scrollbars like the reference UI. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@mudraai/feature-spec",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./feature_spec.v1.json": "./feature_spec.v1.json" }
+}

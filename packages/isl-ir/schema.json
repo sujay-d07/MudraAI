@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ir_version": {
+      "type": "string",
+      "const": "isl-ir-1.0"
+    },
+    "utterance_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semantic_frame": {
+      "type": "object",
+      "properties": {
+        "speech_act": {
+          "type": "string",
+          "enum": [
+            "statement",
+            "question_yn",
+            "question_wh",
+            "request",
+            "command",
+            "greeting"
+          ]
+        },
+        "polarity": {
+          "type": "string",
+          "enum": [
+            "affirmative",
+            "negative"
+          ]
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "time": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "enum": [
+                    "past",
+                    "present",
+                    "future"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantities": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "named_entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "speech_act",
+        "polarity",
+        "predicate",
+        "roles",
+        "time",
+        "quantities",
+        "named_entities"
+      ],
+      "additionalProperties": false
+    },
+    "tokens": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "sign"
+              },
+              "sign_id": {
+                "type": "string",
+                "pattern": "^isl_[a-z0-9_]+$"
+              },
+              "gloss": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locus": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "sign_id",
+              "gloss"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "fingerspell"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "script": {
+                "type": "string",
+                "enum": [
+                  "latin",
+                  "devanagari"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "text",
+              "script"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "number"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "nmm": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "headshake",
+              "nod",
+              "brow_raise",
+              "brow_furrow",
+              "mouth_morpheme"
+            ]
+          },
+          "span": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "type",
+          "span"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "timing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "start_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "token",
+          "start_ms",
+          "end_ms",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "phrase_bank",
+            "constrained_llm",
+            "recognizer",
+            "compositional"
+          ]
+        },
+        "phrase_bank_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "unverified"
+          ]
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feature_spec": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "phrase_bank_id",
+        "review_status",
+        "model_version",
+        "feature_spec"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "ir_version",
+    "utterance_id",
+    "semantic_frame",
+    "tokens",
+    "nmm",
+    "timing",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

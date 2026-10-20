@@ -1,0 +1,201 @@
+{
+  "feature_spec": "fs-1.0.0",
+  "input": {
+    "dim": 458,
+    "max_frames": 96,
+    "layout": "449 encoded features (masked to 0) + one presence flag per block",
+    "blocks": [
+      "pose",
+      "left_hand",
+      "right_hand",
+      "face",
+      "face_blendshapes",
+      "hand_rel_wrist",
+      "hand_to_face_dist",
+      "hand_to_chest_dist",
+      "velocity"
+    ]
+  },
+  "classes": [
+    {
+      "index": 0,
+      "sign_id": "isl_alright",
+      "gloss": "ALRIGHT"
+    },
+    {
+      "index": 1,
+      "sign_id": "isl_bad",
+      "gloss": "BAD"
+    },
+    {
+      "index": 2,
+      "sign_id": "isl_bathroom",
+      "gloss": "BATHROOM"
+    },
+    {
+      "index": 3,
+      "sign_id": "isl_bye",
+      "gloss": "BYE"
+    },
+    {
+      "index": 4,
+      "sign_id": "isl_family",
+      "gloss": "FAMILY"
+    },
+    {
+      "index": 5,
+      "sign_id": "isl_friend",
+      "gloss": "FRIEND"
+    },
+    {
+      "index": 6,
+      "sign_id": "isl_good",
+      "gloss": "GOOD"
+    },
+    {
+      "index": 7,
+      "sign_id": "isl_good_afternoon",
+      "gloss": "GOOD-AFTERNOON"
+    },
+    {
+      "index": 8,
+      "sign_id": "isl_good_evening",
+      "gloss": "GOOD-EVENING"
+    },
+    {
+      "index": 9,
+      "sign_id": "isl_good_morning",
+      "gloss": "GOOD-MORNING"
+    },
+    {
+      "index": 10,
+      "sign_id": "isl_good_night",
+      "gloss": "GOOD-NIGHT"
+    },
+    {
+      "index": 11,
+      "sign_id": "isl_happy",
+      "gloss": "HAPPY"
+    },
+    {
+      "index": 12,
+      "sign_id": "isl_hello",
+      "gloss": "HELLO"
+    },
+    {
+      "index": 13,
+      "sign_id": "isl_house",
+      "gloss": "HOUSE"
+    },
+    {
+      "index": 14,
+      "sign_id": "isl_how_are_you",
+      "gloss": "HOW-ARE-YOU"
+    },
+    {
+      "index": 15,
+      "sign_id": "isl_i",
+      "gloss": "I"
+    },
+    {
+      "index": 16,
+      "sign_id": "isl_job",
+      "gloss": "JOB"
+    },
+    {
+      "index": 17,
+      "sign_id": "isl_money",
+      "gloss": "MONEY"
+    },
+    {
+      "index": 18,
+      "sign_id": "isl_no",
+      "gloss": "NO"
+    },
+    {
+      "index": 19,
+      "sign_id": "isl_please",
+      "gloss": "PLEASE"
+    },
+    {
+      "index": 20,
+      "sign_id": "isl_pleased",
+      "gloss": "PLEASED"
+    },
+    {
+      "index": 21,
+      "sign_id": "isl_school",
+      "gloss": "SCHOOL"
+    },
+    {
+      "index": 22,
+      "sign_id": "isl_shop",
+      "gloss": "SHOP"
+    },
+    {
+      "index": 23,
+      "sign_id": "isl_sick",
+      "gloss": "SICK"
+    },
+    {
+      "index": 24,
+      "sign_id": "isl_sorry",
+      "gloss": "SORRY"
+    },
+    {
+      "index": 25,
+      "sign_id": "isl_student",
+      "gloss": "STUDENT"
+    },
+    {
+      "index": 26,
+      "sign_id": "isl_teacher",
+      "gloss": "TEACHER"
+    },
+    {
+      "index": 27,
+      "sign_id": "isl_thank_you",
+      "gloss": "THANK-YOU"
+    },
+    {
+      "index": 28,
+      "sign_id": "isl_time",
+      "gloss": "TIME"
+    },
+    {
+      "index": 29,
+      "sign_id": "isl_today",
+      "gloss": "TODAY"
+    },
+    {
+      "index": 30,
+      "sign_id": "isl_tomorrow",
+      "gloss": "TOMORROW"
+    },
+    {
+      "index": 31,
+      "sign_id": "isl_understand",
+      "gloss": "UNDERSTAND"
+    },
+    {
+      "index": 32,
+      "sign_id": "isl_we",
+      "gloss": "WE"
+    },
+    {
+      "index": 33,
+      "sign_id": "isl_yes",
+      "gloss": "YES"
+    },
+    {
+      "index": 34,
+      "sign_id": "isl_you",
+      "gloss": "YOU"
+    },
+    {
+      "index": 35,
+      "sign_id": "__other__",
+      "gloss": "__other__"
+    }
+  ]
+}

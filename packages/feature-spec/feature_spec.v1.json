@@ -1,0 +1,53 @@
+{
+  "version": "fs-1.0.0",
+  "landmarker": {
+    "package": "@mediapipe/tasks-vision",
+    "version": "1.1.1",
+    "task": "HolisticLandmarker",
+    "model": "https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task",
+    "output_face_blendshapes": true,
+    "running_mode": "VIDEO",
+    "min_pose_detection_confidence": 0.5,
+    "min_hand_landmarks_confidence": 0.4,
+    "input_max_width": 640
+  },
+  "target_fps": 25,
+  "points": {
+    "pose": { "indices": [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24], "dims": ["x", "y", "z", "vis"] },
+    "left_hand": { "count": 21, "dims": ["x", "y", "z"] },
+    "right_hand": { "count": 21, "dims": ["x", "y", "z"] },
+    "face": {
+      "pairs": [[70, 300], [63, 293], [105, 334], [66, 296], [107, 336], [33, 263], [133, 362], [159, 386], [145, 374], [160, 387], [144, 373], [61, 291], [78, 308], [81, 311], [178, 402], [234, 454]],
+      "midline": [0, 17, 13, 14, 1, 152, 10, 168],
+      "dims": ["x", "y", "z"]
+    },
+    "face_blendshapes": [
+      "browInnerUp", "browDownLeft", "browDownRight", "browOuterUpLeft", "browOuterUpRight",
+      "eyeSquintLeft", "eyeSquintRight", "eyeWideLeft", "eyeWideRight",
+      "jawOpen", "mouthPucker", "mouthFunnel", "cheekPuff", "mouthSmileLeft", "mouthSmileRight"
+    ]
+  },
+  "pose_mirror_pairs": [[2, 5], [7, 8], [11, 12], [13, 14], [15, 16], [23, 24]],
+  "normalization": {
+    "xz_times_aspect": true,
+    "origin": "shoulder_midpoint",
+    "origin_pose_indices": [11, 12],
+    "scale": "shoulder_width",
+    "min_scale": 0.05,
+    "handedness": "canonicalize_dominant_to_right",
+    "mirror_input": false
+  },
+  "derived": {
+    "hand_rel_wrist": "per hand: (point - wrist) / max(|middle_mcp - wrist|, 1e-3), 21x3",
+    "hand_to_face_dist": "per hand: |wrist - nose(pose 0)| in normalized units",
+    "hand_to_chest_dist": "per hand: |wrist - shoulder_midpoint| in normalized units",
+    "velocity": "per hand: wrist(t) - wrist(t-1), xyz; 0 + mask 0 when either frame is missing"
+  },
+  "layout_order": ["pose", "left_hand", "right_hand", "face", "face_blendshapes", "hand_rel_wrist", "hand_to_face_dist", "hand_to_chest_dist", "velocity"],
+  "missing": "mask_channel",
+  "notes": [
+    "Hands are always laid out as [left, right] AFTER handedness canonicalization: for a left-dominant signer x is negated and left/right hands, pose pairs, face pairs and Left/Right blendshapes are swapped.",
+    "Verified 2026-10-20 on 1,134 INCLUDE frames: Holistic leftHandLandmarks always attaches to pose landmark 15 (the subject's own left wrist), rightHandLandmarks to 16. So left/right are the signer's anatomical hands, independent of image mirroring.",
+    "Missing parts emit value 0 with mask 0. Never zero-fill without the mask."
+  ]
+}

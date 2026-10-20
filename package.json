@@ -1,0 +1,22 @@
+{
+  "name": "mudraai",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "ml/extract"
+  ],
+  "scripts": {
+    "dev": "npm run assets:sync && npm run dev -w web",
+    "build": "npm run assets:sync && npm run build -w web",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/isl-ir && tsc -p packages/feature-spec && tsc -p packages/lexicon && tsc -p ml/extract && npm exec -w web -- next typegen && tsc -p apps/web",
+    "gen": "node --experimental-strip-types packages/lexicon/scripts/generate.ts",
+    "assets:sync": "node scripts/sync-assets.mjs",
+    "extract": "npm run extract -w @mudraai/extract --"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

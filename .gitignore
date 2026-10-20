@@ -1,0 +1,18 @@
+# dependencies and build output
+node_modules/
+.next/
+*.tsbuildinfo
+ml/extract/.build/
+__pycache__/
+*.pyc
+
+# generated: copied from signs/ by scripts/sync-assets.mjs
+apps/web/public/signs/
+
+# secrets
+.env*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db

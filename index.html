@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MudraAI</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1b18; --muted: #6b6860; --line: #e4e1d8;
+    --accent: #c2410c; --accent-soft: #fff1e8;
+    --green: #15803d; --green-soft: #e8f6ec; --amber: #b45309; --amber-soft: #fdf3e2;
+    --red: #b91c1c; --red-soft: #fdecec; --blue: #1d4ed8; --blue-soft: #e8eefc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141412; --panel: #1d1c1a; --ink: #f1efe8; --muted: #a29f95; --line: #33312c;
+      --accent: #fb923c; --accent-soft: #2b1d13;
+      --green: #4ade80; --green-soft: #132a1b; --amber: #fbbf24; --amber-soft: #2c2310;
+      --red: #f87171; --red-soft: #2e1515; --blue: #93b4ff; --blue-soft: #16203a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .brand h1 span { color: var(--accent); }
+  .brand small { color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .pill.green { color: var(--green); background: var(--green-soft); border-color: transparent; }
+  .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+  .pill.red { color: var(--red); background: var(--red-soft); border-color: transparent; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px 16px; } header { padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel h2 .who { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .stage { position: relative; aspect-ratio: 4/3; background: #000; border-radius: 10px; overflow: hidden; }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .stage .overlay { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .stage .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #bbb; text-align: center; padding: 20px; }
+  .live { position: absolute; left: 10px; bottom: 10px; right: 10px; background: rgba(0,0,0,.7); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 14px; display: none; }
+  .live .diag { font: 12px ui-monospace, Consolas, monospace; color: #cbd5e1; }
+  .meter { height: 6px; background: rgba(255,255,255,.2); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: #4ade80; transition: width .1s; }
+  button, select { font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 14px; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.small { padding: 5px 10px; font-size: 13px; font-weight: 500; }
+  button.rec { background: var(--red); color: #fff; border-color: var(--red); }
+  select { padding: 6px 8px; font-weight: 500; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .out { border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 92px; }
+  .out .hi { font-size: 22px; font-weight: 700; }
+  .out .en { color: var(--muted); font-size: 16px; }
+  .out .alts { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; font-size: 13px; }
+  .legend div { padding: 6px 8px; border: 1px dashed var(--line); border-radius: 8px; }
+  .legend b { font-size: 18px; margin-right: 4px; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .signbox { aspect-ratio: 4/3; border-radius: 10px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .signbox #signCanvas { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; }
+  .signbox #avatar { position: absolute; inset: 0; display: none; }
+  .signbox.avatar-mode #avatar { display: block; }
+  .signbox.avatar-mode #signCanvas { position: absolute; top: 46px; right: 10px; width: 34%; height: auto; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.25); background: #fff; z-index: 2; }
+  .signbox.avatar-mode .idle { display: none !important; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .signbox .idle { color: #6b6860; text-align: center; font-size: 15px; padding: 20px; }
+  .signbox .idle b { font-size: 64px; display: block; }
+  .signbox .corner { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; z-index: 2; }
+  .signbox .caption { position: absolute; left: 10px; bottom: 10px; right: 10px; background: rgba(0,0,0,.7); color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: 700; letter-spacing: .03em; text-align: center; z-index: 2; display: none; }
+  .seq { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seq span { padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+  .seq span.spell { border-style: dashed; }
+  .seq span.none { color: var(--muted); text-decoration: line-through; }
+  .seq span.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chat { grid-column: 1 / -1; }
+  .log { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+  .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+  .msg.signer { align-self: flex-start; background: var(--accent-soft); }
+  .msg.hearing { align-self: flex-end; background: var(--blue-soft); }
+  .msg small { display: block; color: var(--muted); font-size: 11px; }
+  .empty { color: var(--muted); font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 16px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Mudra<span>AI</span></h1>
+    <small>SignSetu engine · two-way ISL ⇄ Hindi/English · Team 1032</small>
+  </div>
+  <div class="row">
+    <span class="pill green">🔒 Video stays on device</span>
+    <span class="pill" id="kpStat">0 keypoints/s</span>
+  </div>
+</header>
+
+<main>
+  <!-- ISL → Hindi/English -->
+  <section class="panel">
+    <h2>① ISL → Hindi / English <span class="who">Signer (Aarav)</span></h2>
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="placeholder" id="ph"><div>Camera off.<br/>Press <b>Start camera</b>, or use the scripted demo below.</div></div>
+      <div class="overlay"><span class="pill" id="modelStat">Model not loaded</span><span class="pill" id="fps" style="display:none"></span></div>
+      <div class="live" id="live"><span id="liveText">—</span><div class="diag" id="diag"></div><div class="meter"><div id="meterBar"></div></div></div>
+    </div>
+    <div class="row">
+      <button class="primary" id="camBtn">Start camera</button>
+      <label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="autoSpeak" checked /> Speak output</label>
+      <select id="voiceLang"><option value="hi-IN">Speak Hindi</option><option value="en-IN">Speak English</option></select>
+    </div>
+    <div>
+      <div class="label">Output</div>
+      <div class="out" id="islOut"><div class="empty">Hold a hand shape steady for about one second, palm facing the camera.</div></div>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:6px">Demo vocabulary</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:6px">Scripted demo (backup if the camera fails on stage)</div>
+      <div class="row" id="scripted"></div>
+    </div>
+  </section>
+
+  <!-- Hindi/English → ISL -->
+  <section class="panel">
+    <h2>② Hindi / English → ISL <span class="who">Hearing person (customer)</span></h2>
+    <div class="row" style="justify-content:space-between">
+      <div class="seg"><button id="viewAvatar" class="on">🧍 3D Avatar</button><button id="viewClip">🎥 ISL Clip</button></div>
+      <span class="pill" id="avatarStat">Avatar: idle</span>
+    </div>
+    <div class="signbox avatar-mode" id="signbox">
+      <div class="corner"><span class="pill" id="srcBadge">Waiting</span><span class="pill" id="confBadge" style="display:none"></span></div>
+      <div id="avatar"></div>
+      <canvas id="signCanvas" style="display:none"></canvas>
+      <div class="idle" id="signIdle"><b>🤟</b>Type or speak a sentence to see it in ISL</div>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="seq" id="seq"></div>
+    <div class="row">
+      <input type="text" id="txt" placeholder="e.g. Shall I help you?" />
+      <select id="micLang" title="Speech language"><option value="en-IN">EN</option><option value="hi-IN">हिं</option></select>
+      <button id="micBtn" title="Speak">🎤</button>
+      <button class="primary" id="goBtn">Translate</button>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:6px">Try</div>
+      <div class="row" id="samples"></div>
+    </div>
+    <details>
+      <summary class="label" style="cursor:pointer">Sign bank (<span id="bankCount"></span> ISL clips + A–Z fingerspelling)</summary>
+      <div class="row" id="bank" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <!-- Conversation -->
+  <section class="panel chat">
+    <h2>Conversation <span class="who">both directions, one screen</span> <button class="small" id="clearBtn" style="margin-left:auto">Clear</button></h2>
+    <div class="log" id="log"><div class="empty" id="logEmpty">No messages yet.</div></div>
+  </section>
+</main>
+<footer>
+  MVP demo. ISL → text uses rule-based hand shapes for a fixed demo vocabulary, not a trained model.
+  Text → ISL plays real ISL clips and ISL fingerspelling from the open-source
+  <a href="https://github.com/satyam9090/Automatic-Indian-Sign-Language-Translator" style="color:inherit">Automatic-Indian-Sign-Language-Translator</a> repo. Words not in the bank are fingerspelled.
+</footer>
+
+<script type="module">
+import { classify } from "./classify.js";
+import { createAvatar, loadTrackers } from "./avatar.js";
+
+// ---------- ISL → text: demo hand shapes ----------
+const GESTURES = {
+  HELLO:  { icon: "🖐️", shape: "Open palm",             hi: "नमस्ते, बताइए?",            en: "Hello, how can I help?" },
+  YES:    { icon: "✊", shape: "Fist",                  hi: "हाँ",                      en: "Yes" },
+  MEDIUM: { icon: "✌️", shape: "Two fingers (V)",       hi: "हाँ, मीडियम साइज़ उपलब्ध है", en: "Yes, medium is available" },
+  OFFER:  { icon: "🤟", shape: "Three fingers",         hi: "इस पर 20% छूट है",           en: "There's 20% off on this" },
+  THANKS: { icon: "👍", shape: "Thumbs up",             hi: "धन्यवाद",                   en: "Thank you" },
+  WHICH:  { icon: "☝️", shape: "Index finger",          hi: "आपको कौन सा साइज़ चाहिए?",   en: "Which size do you need?" },
+  WATER:  { icon: "🤙", shape: "Pinky only",            hi: "मुझे पानी चाहिए",            en: "I need water" },
+  NO:     { icon: "🫲", shape: "L shape (thumb+index)", hi: "नहीं, उपलब्ध नहीं है",       en: "No, it's not available" },
+};
+
+// ---------- Text → ISL: real ISL clips ----------
+const GIFS = ["address","ahemdabad","all","any questions","are you angry","are you hungry","assam","august","banana","banaras","banglore","be careful","bridge","cat","christmas","church","cilinic","dasara","december","did you finish homework","do you have money","do you want something to drink","do you watch TV","dont worry","flower is beautiful","good afternoon","good morning","good question","grapes","hello","hindu","hyderabad","i am a clerk","i am fine","i am sorry","i am thinking","i am tired","i go to a theatre","i had to say something but I forgot","i like pink colour","i love to shop","job","july","june","karnataka","kerala","krishna","lets go for lunch","mango","may","mile","mumbai","nagpur","nice to meet you","open the door","pakistan","please call me later","police station","post office","pune","punjab","saturday","shall I help you","shall we go together tommorow","shop","sign language interpreter","sit down","stand up","take care","temple","there was traffic jam","thursday","toilet","tomato","tuesday","usa","village","wednesday","what is the problem","what is today's date","what is your father do","what is your name","whats up","where is the bathroom","where is the police station","you are wrong"];
+// Extra phrasings (English + Hindi) that map onto an existing clip.
+const ALIASES = {
+  "hi": "hello", "hey": "hello", "namaste": "hello", "नमस्ते": "hello", "हैलो": "hello",
+  "can i help you": "shall I help you", "may i help you": "shall I help you", "how can i help you": "shall I help you", "do you need help": "shall I help you",
+  "क्या मैं आपकी मदद कर सकता हूँ": "shall I help you", "मैं आपकी मदद करूँ": "shall I help you",
+  "where is the washroom": "where is the bathroom", "where is the restroom": "where is the bathroom", "where is the toilet": "where is the bathroom",
+  "बाथरूम कहाँ है": "where is the bathroom", "शौचालय कहाँ है": "where is the bathroom", "टॉयलेट कहाँ है": "where is the bathroom",
+  "what is the issue": "what is the problem", "whats the problem": "what is the problem", "क्या समस्या है": "what is the problem", "क्या प्रॉब्लम है": "what is the problem",
+  "your name": "what is your name", "whats your name": "what is your name", "आपका नाम क्या है": "what is your name",
+  "do you have cash": "do you have money", "क्या आपके पास पैसे हैं": "do you have money",
+  "sorry": "i am sorry", "im sorry": "i am sorry", "माफ़ कीजिए": "i am sorry", "माफ कीजिए": "i am sorry", "सॉरी": "i am sorry",
+  "im fine": "i am fine", "मैं ठीक हूँ": "i am fine", "nice meeting you": "nice to meet you", "आपसे मिलकर खुशी हुई": "nice to meet you",
+  "dont worry": "dont worry", "do not worry": "dont worry", "चिंता मत करो": "dont worry", "चिंता मत कीजिए": "dont worry",
+  "take care": "take care", "ध्यान रखना": "take care", "सुप्रभात": "good morning", "good morning": "good morning",
+  "would you like something to drink": "do you want something to drink", "क्या आप कुछ पीना चाहेंगे": "do you want something to drink",
+  "please sit": "sit down", "please sit down": "sit down", "बैठिए": "sit down", "बैठ जाइए": "sit down", "खड़े हो जाइए": "stand up",
+  "दरवाज़ा खोलो": "open the door", "दरवाजा खोलो": "open the door", "any doubts": "any questions", "कोई सवाल": "any questions",
+  "पुलिस स्टेशन कहाँ है": "where is the police station", "दुकान": "shop", "store": "shop", "i like shopping": "i love to shop",
+  "clinic": "cilinic", "hospital": "cilinic", "अस्पताल": "cilinic", "क्लिनिक": "cilinic", "bathroom": "where is the bathroom",
+};
+const SKIP = new Set(["is", "the", "a", "an", "are", "am", "to", "of", "it", "this", "that", "please", "do", "does", "in", "on", "at", "for"]);
+
+const $ = (id) => document.getElementById(id);
+const norm = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[?!.,।]/g, " ").replace(/\s+/g, " ").trim();
+const INDEX = new Map();
+GIFS.forEach((g) => INDEX.set(norm(g), g));
+Object.entries(ALIASES).forEach(([k, g]) => INDEX.set(norm(k), g));
+const gifSrc = (g) => `signs/gifs/${encodeURIComponent(g)}.gif`;
+
+function speak(text, lang) {
+  if (!$("autoSpeak").checked || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  const v = speechSynthesis.getVoices().find((v) => v.lang === lang);
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function logMsg(who, main, sub) {
+  $("logEmpty")?.remove();
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = `<small>${who === "signer" ? "Aarav · signed in ISL" : "Customer · spoke/typed"}</small>${main}${sub ? `<small>${sub}</small>` : ""}`;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const confClass = (c) => (c >= 0.85 ? "green" : c >= 0.6 ? "amber" : "red");
+
+// ---------- ISL → text output ----------
+function showIsl(key, conf, alts) {
+  const g = GESTURES[key];
+  const cls = confClass(conf);
+  const label = cls === "green" ? "High confidence" : cls === "amber" ? "Check alternatives" : "Please confirm";
+  const altHtml = alts.length ? `<div class="alts">Also considered: ${alts.map(([k, p]) => `${GESTURES[k].en} (${Math.round(p * 100)}%)`).join(" · ")}</div>` : "";
+  $("islOut").innerHTML = `<div class="row" style="justify-content:space-between"><div class="hi">${g.hi}</div><span class="pill ${cls}">${Math.round(conf * 100)}% · ${label}</span></div><div class="en">${g.en}</div>${altHtml}`;
+  if (cls === "red") {
+    const b = document.createElement("button");
+    b.className = "small"; b.textContent = "✓ Yes, that's right"; b.style.marginTop = "8px";
+    b.onclick = () => { commit(key, 0.9); b.remove(); };
+    $("islOut").appendChild(b);
+    return;
+  }
+  commit(key, conf);
+}
+function commit(key, conf) {
+  const g = GESTURES[key];
+  logMsg("signer", `<b>${g.hi}</b><br/>${g.en}`, `${Math.round(conf * 100)}% confidence`);
+  speak($("voiceLang").value === "hi-IN" ? g.hi : g.en, $("voiceLang").value);
+}
+
+$("legend").innerHTML = Object.values(GESTURES).map((g) => `<div><b>${g.icon}</b>${g.shape}<br/><span style="color:var(--muted)">${g.en}</span></div>`).join("");
+const SCRIPT = [["HELLO", 0.93, []], ["MEDIUM", 0.91, [["OFFER", 0.06]]], ["OFFER", 0.78, [["MEDIUM", 0.14], ["WATER", 0.05]]], ["NO", 0.88, [["HELLO", 0.07]]], ["WATER", 0.52, [["THANKS", 0.3], ["YES", 0.12]]], ["THANKS", 0.95, []]];
+SCRIPT.forEach(([k, c, a]) => {
+  const b = document.createElement("button");
+  b.className = "small"; b.textContent = `${GESTURES[k].icon} ${GESTURES[k].en}`;
+  b.onclick = () => showIsl(k, c, a);
+  $("scripted").appendChild(b);
+});
+
+// ---------- Camera + MediaPipe (runs fully in the browser) ----------
+let landmarker = null, running = false, lastVideoTime = -1;
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+const windowBuf = [];
+let lastCommitKey = null, lastCommitAt = 0, kpCount = 0, frameCount = 0;
+
+async function loadModel() {
+  const { FilesetResolver, HandLandmarker } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+  const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  // CPU delegate: the GPU path fails silently on many Windows laptops.
+  return HandLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "CPU" },
+    runningMode: "VIDEO", numHands: 1,
+    minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4,
+  });
+}
+
+$("camBtn").onclick = async () => {
+  if (running) return stopCam();
+  $("camBtn").disabled = true;
+  try {
+    if (!landmarker) { $("modelStat").textContent = "Loading hand model…"; landmarker = await loadModel(); }
+    $("modelStat").textContent = "Starting camera…";
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    $("ph").style.display = "none"; $("live").style.display = "block"; $("fps").style.display = "";
+    $("modelStat").textContent = "On-device hand tracking"; $("modelStat").className = "pill green";
+    $("camBtn").textContent = "Stop camera";
+    running = true;
+    requestAnimationFrame(loop);
+  } catch (e) {
+    console.error(e);
+    $("modelStat").textContent = `Failed: ${e.name || ""} ${e.message || e}`.slice(0, 120);
+    $("modelStat").className = "pill red";
+  }
+  $("camBtn").disabled = false;
+};
+function stopCam() {
+  running = false;
+  video.srcObject?.getTracks().forEach((t) => t.stop());
+  $("ph").style.display = "grid"; $("live").style.display = "none"; $("fps").style.display = "none";
+  $("camBtn").textContent = "Start camera";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+setInterval(() => {
+  $("kpStat").textContent = `${kpCount} keypoints/s · ${((kpCount * 12) / 1024).toFixed(1)} KB/s · 0 video bytes sent`;
+  $("fps").textContent = `${frameCount} fps`;
+  kpCount = 0; frameCount = 0;
+}, 1000);
+
+const CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function draw(lm) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 4; ctx.fillStyle = "#fff";
+  for (const [a, b] of CONN) { ctx.beginPath(); ctx.moveTo(lm[a].x * canvas.width, lm[a].y * canvas.height); ctx.lineTo(lm[b].x * canvas.width, lm[b].y * canvas.height); ctx.stroke(); }
+  for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, 5, 0, 7); ctx.fill(); }
+}
+
+const WIN = 20;
+function loop() {
+  if (!running) return;
+  try {
+    if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime;
+      const res = landmarker.detectForVideo(video, performance.now());
+      frameCount++;
+      let key = null, pattern = "-----";
+      if (res.landmarks?.length) {
+        const lm = res.landmarks[0];
+        kpCount += lm.length;
+        draw(lm);
+        ({ key, pattern } = classify(lm));
+      } else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      $("diag").textContent = res.landmarks?.length ? `hand ✓  fingers T I M R P = ${pattern.split("").join(" ")}` : "no hand detected";
+      windowBuf.push(key);
+      if (windowBuf.length > WIN) windowBuf.shift();
+
+      const counts = {};
+      windowBuf.forEach((k) => k && (counts[k] = (counts[k] || 0) + 1));
+      const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, c]) => [k, c / WIN]);
+      const [top, p] = ranked[0] || [null, 0];
+      $("meterBar").style.width = `${Math.round(p * 100)}%`;
+      $("meterBar").style.background = p >= 0.85 ? "#4ade80" : p >= 0.6 ? "#fbbf24" : "#f87171";
+      $("liveText").textContent = top ? `${GESTURES[top].icon} ${GESTURES[top].en}: ${Math.round(p * 100)}%` : res.landmarks?.length ? "Hand shape not in demo vocabulary" : "Show your hand to the camera";
+
+      if (top && windowBuf.length === WIN && p >= 0.7 && (top !== lastCommitKey || performance.now() - lastCommitAt > 2500)) {
+        lastCommitKey = top; lastCommitAt = performance.now();
+        showIsl(top, Math.min(0.97, p), ranked.slice(1, 3));
+        windowBuf.length = 0;
+      }
+      if (!top && performance.now() - lastCommitAt > 800) lastCommitKey = null;
+    }
+  } catch (e) {
+    console.error(e);
+    $("diag").textContent = "tracking error: " + e.message;
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- Text → ISL ----------
+// Greedy longest-match over the clip bank; anything unmatched is fingerspelled A–Z.
+function plan(text) {
+  const n = norm(text);
+  if (!n) return null;
+  if (INDEX.has(n)) return { items: [{ type: "gif", gif: INDEX.get(n), label: INDEX.get(n) }], verified: true, conf: 0.97 };
+  const words = n.split(" ");
+  const items = [];
+  let covered = 0, content = 0;
+  for (let i = 0; i < words.length; ) {
+    let hit = null;
+    for (let len = Math.min(8, words.length - i); len >= 1; len--) {
+      const k = words.slice(i, i + len).join(" ");
+      if (INDEX.has(k)) { hit = { gif: INDEX.get(k), len }; break; }
+    }
+    if (hit) { items.push({ type: "gif", gif: hit.gif, label: hit.gif }); covered += hit.len; content += hit.len; i += hit.len; continue; }
+    const w = words[i++];
+    if (SKIP.has(w)) continue;
+    content++;
+    const letters = w.replace(/[^a-z]/g, "");
+    if (letters) items.push({ type: "spell", word: w, letters: [...letters], label: w.toUpperCase() });
+    else items.push({ type: "none", label: w });
+  }
+  if (!items.length) return null;
+  return { items, verified: false, conf: content ? 0.45 + 0.5 * (covered / content) : 0.4 };
+}
+
+// Clips are decoded frame by frame (WebCodecs ImageDecoder) and drawn to a canvas, so the
+// avatar trackers see exactly the frame on screen. Only the raw bytes are cached.
+const clipBytes = new Map();
+async function loadBytes(gif) {
+  if (!clipBytes.has(gif)) clipBytes.set(gif, await (await fetch(gifSrc(gif))).arrayBuffer());
+  return clipBytes.get(gif);
+}
+
+let playToken = 0, frameSeq = 0;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const sc = $("signCanvas"), scCtx = sc.getContext("2d", { willReadFrequently: true });
+function setCaption(caption) {
+  $("caption").style.display = caption ? "" : "none";
+  $("caption").textContent = caption || "";
+}
+function drawFrame(source, w, h) {
+  $("signIdle").style.display = "none";
+  sc.style.display = "";
+  if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
+  scCtx.fillStyle = "#fff";
+  scCtx.fillRect(0, 0, w, h);
+  scCtx.drawImage(source, 0, 0, w, h);
+  frameSeq++;
+}
+async function playGif(gif, token) {
+  const data = await loadBytes(gif);
+  if (!("ImageDecoder" in window)) {
+    // Fallback for browsers without WebCodecs: show the GIF itself, avatar holds its pose.
+    const img = new Image();
+    img.src = URL.createObjectURL(new Blob([data], { type: "image/gif" }));
+    await img.decode();
+    const t0 = performance.now();
+    while (performance.now() - t0 < 4000 && token === playToken) { drawFrame(img, img.naturalWidth, img.naturalHeight); await wait(60); }
+    URL.revokeObjectURL(img.src);
+    return;
+  }
+  const dec = new ImageDecoder({ data, type: "image/gif" });
+  await dec.tracks.ready;
+  const n = dec.tracks.selectedTrack.frameCount;
+  for (let i = 0; i < n && token === playToken; i++) {
+    const { image } = await dec.decode({ frameIndex: i });
+    const t = performance.now();
+    drawFrame(image, image.displayWidth, image.displayHeight);
+    const ms = Math.max((image.duration || 100000) / 1000, 40);
+    image.close();
+    await wait(Math.max(ms - (performance.now() - t), 0));
+  }
+  dec.close();
+}
+async function showLetter(letter) {
+  const img = new Image();
+  img.src = `signs/letters/${letter}.jpg`;
+  await img.decode();
+  drawFrame(img, img.naturalWidth, img.naturalHeight);
+}
+
+async function play(text, log = true) {
+  const r = plan(text);
+  if (!r) return;
+  const token = ++playToken;
+  const anySpell = r.items.some((it) => it.type !== "gif");
+  $("srcBadge").textContent = r.verified ? "✓ Verified ISL phrase" : anySpell ? "Partly fingerspelled" : "✓ ISL signs";
+  $("srcBadge").className = "pill " + (r.verified || !anySpell ? "green" : "amber");
+  $("confBadge").style.display = "";
+  $("confBadge").textContent = `${Math.round(r.conf * 100)}% coverage`;
+  $("confBadge").className = "pill " + confClass(r.conf);
+  $("seq").innerHTML = r.items.map((it) => `<span class="${it.type === "spell" ? "spell" : it.type === "none" ? "none" : ""}" title="${it.type === "spell" ? "fingerspelled" : it.type === "none" ? "no sign available" : "ISL clip"}">${it.label}</span>`).join("");
+  if (log) logMsg("hearing", text, `→ ISL: ${r.items.map((it) => (it.type === "gif" ? it.label : it.type === "spell" ? `[${it.label}]` : `(${it.label}?)`)).join(" · ")}`);
+
+  const chips = $("seq").children;
+  for (let i = 0; i < r.items.length; i++) {
+    if (token !== playToken) return;
+    [...chips].forEach((c, j) => c.classList.toggle("on", j === i));
+    const it = r.items[i];
+    if (it.type === "gif") {
+      setCaption(it.label);
+      await playGif(it.gif, token);
+    } else if (it.type === "spell") {
+      for (let k = 0; k < it.letters.length; k++) {
+        if (token !== playToken) return;
+        setCaption(`${it.word.toUpperCase()}: ${it.letters.map((l, j) => (j === k ? `[${l.toUpperCase()}]` : l.toUpperCase())).join(" ")}`);
+        await showLetter(it.letters[k]);
+        await wait(750);
+      }
+    } else {
+      setCaption(`No ISL sign for "${it.label}" in the bank`);
+      await wait(1200);
+    }
+  }
+  if (token !== playToken) return;
+  [...chips].forEach((c) => c.classList.remove("on"));
+  $("caption").textContent = "▶ Click to replay";
+  $("caption").style.display = "";
+  $("signbox").onclick = () => play(text, false);
+}
+
+$("goBtn").onclick = () => play($("txt").value);
+$("txt").addEventListener("keydown", (e) => e.key === "Enter" && play($("txt").value));
+["Hello", "Shall I help you?", "Do you have money?", "Where is the bathroom?", "I love to shop", "What is your name?", "Medium size available", "आपका नाम क्या है?"].forEach((s) => {
+  const b = document.createElement("button");
+  b.className = "small"; b.textContent = s;
+  b.onclick = () => { $("txt").value = s; play(s); };
+  $("samples").appendChild(b);
+});
+$("bankCount").textContent = GIFS.length;
+$("bank").innerHTML = GIFS.map((g) => `<button class="small" data-g="${g}">${g}</button>`).join("");
+$("bank").onclick = (e) => { const g = e.target.dataset?.g; if (g) { $("txt").value = g; play(g); } };
+
+// Speech input
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) { $("micBtn").style.display = "none"; $("micLang").style.display = "none"; }
+else {
+  let rec = null;
+  $("micBtn").onclick = () => {
+    if (rec) return rec.stop();
+    rec = new SR();
+    rec.lang = $("micLang").value; rec.interimResults = true;
+    rec.onresult = (e) => { $("txt").value = [...e.results].map((r) => r[0].transcript).join(""); if (e.results[e.results.length - 1].isFinal) play($("txt").value); };
+    rec.onend = () => { rec = null; $("micBtn").className = ""; $("micBtn").textContent = "🎤"; };
+    $("micBtn").className = "rec"; $("micBtn").textContent = "■";
+    rec.start();
+  };
+}
+
+// ---------- 3D avatar (Phase 2): driven by landmarks extracted live from the ISL clip ----------
+let avatar = null, trackers = null, trackersLoading = null, avatarOn = true;
+try { avatar = createAvatar($("avatar")); } catch (e) { console.error(e); $("avatarStat").textContent = "Avatar: WebGL unavailable"; $("avatarStat").className = "pill red"; }
+function setView(on) {
+  avatarOn = on && !!avatar;
+  $("signbox").classList.toggle("avatar-mode", avatarOn);
+  $("viewAvatar").classList.toggle("on", avatarOn);
+  $("viewClip").classList.toggle("on", !avatarOn);
+}
+$("viewAvatar").onclick = () => setView(true);
+$("viewClip").onclick = () => setView(false);
+setView(true);
+
+function ensureTrackers() {
+  if (trackers || trackersLoading) return;
+  $("avatarStat").textContent = "Avatar: loading pose + hand models…";
+  trackersLoading = loadTrackers()
+    .then((t) => { trackers = t; $("avatarStat").textContent = "Avatar: tracking on-device"; $("avatarStat").className = "pill green"; })
+    .catch((e) => { console.error(e); $("avatarStat").textContent = "Avatar: model failed to load"; $("avatarStat").className = "pill red"; });
+}
+let lastDrive = 0, lastSeq = -1, hits = 0, frames = 0;
+function drive(now) {
+  requestAnimationFrame(drive);
+  // Track only when a new clip frame has been drawn.
+  if (!avatar || !trackers || !avatarOn || frameSeq === lastSeq || now - lastDrive < 40 || !sc.width) return;
+  lastDrive = now; lastSeq = frameSeq;
+  try {
+    const r = trackers.detect(sc);
+    frames++; if (r.pose || r.hands.length) hits++;
+    avatar.update(r.pose, r.hands, sc.width / sc.height);
+  } catch (e) { console.error(e); }
+}
+requestAnimationFrame(drive);
+setInterval(() => { if (trackers && frames) $("avatarStat").textContent = `Avatar: tracking on-device · ${Math.round((hits / frames) * 100)}% frames with keypoints`; hits = frames = 0; }, 2000);
+$("goBtn").addEventListener("click", ensureTrackers);
+$("samples").addEventListener("click", ensureTrackers);
+$("bank").addEventListener("click", ensureTrackers);
+$("txt").addEventListener("keydown", (e) => e.key === "Enter" && ensureTrackers());
+$("micBtn").addEventListener("click", ensureTrackers);
+
+$("clearBtn").onclick =() => { $("log").innerHTML = '<div class="empty" id="logEmpty">No messages yet.</div>'; };
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
